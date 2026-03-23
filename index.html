@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Couples Game Premium</title>
+  <style>
+    :root {
+      --bg1: #fff7fb;
+      --bg2: #f4f1ff;
+      --card: rgba(255,255,255,0.74);
+      --text: #1f2430;
+      --muted: #6b7280;
+      --line: rgba(255,255,255,0.55);
+      --dark: #131a2a;
+      --accent: #ff5fa2;
+      --accent2: #8f7cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,95,162,0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(143,124,255,0.20), transparent 28%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 980px;
+      position: relative;
+    }
+    .glow {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      filter: blur(80px);
+      opacity: .35;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow.one { background: #ff94c2; top: -30px; left: -20px; }
+    .glow.two { background: #9a8cff; bottom: -40px; right: 0; }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 25px 70px rgba(29,35,79,0.15);
+      border-radius: 32px;
+      overflow: hidden;
+    }
+    .hero {
+      padding: 30px 28px 18px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.45);
+      background: linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0.1));
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.55);
+      font-size: 0.95rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.05);
+    }
+    h1 {
+      margin: 18px 0 8px;
+      font-size: 3rem;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .gradient {
+      background: linear-gradient(90deg, var(--dark), #2c3653 45%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub {
+      margin: 0 auto;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    .content {
+      padding: 26px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+    }
+    .panel {
+      background: rgba(255,255,255,0.58);
+      border: 1px solid rgba(255,255,255,0.55);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+    }
+    .stats {
+      display: grid;
+      gap: 12px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.6);
+      border-radius: 18px;
+      padding: 14px 14px;
+      border: 1px solid rgba(255,255,255,0.55);
+    }
+    .stat small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .stat strong {
+      font-size: 1.1rem;
+    }
+    .label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+    select {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.6);
+      background: rgba(255,255,255,0.88);
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+    }
+    .hint {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .question-wrap {
+      position: relative;
+      overflow: hidden;
+      min-height: 330px;
+      border-radius: 28px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,.85), rgba(255,255,255,.35));
+      box-shadow: 0 16px 40px rgba(40,43,71,0.08);
+    }
+    .question {
+      min-height: 328px;
+      border-radius: 27px;
+      background:
+        radial-gradient(circle at top right, rgba(255,95,162,.08), transparent 26%),
+        radial-gradient(circle at bottom left, rgba(143,124,255,.10), transparent 30%),
+        rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 38px;
+      font-size: 1.85rem;
+      line-height: 1.45;
+      font-weight: 600;
+      transition: transform .22s ease, opacity .22s ease;
+    }
+    .question.fade {
+      opacity: 0;
+      transform: translateY(8px) scale(.99);
+    }
+    .toolbar {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    .primary {
+      background: linear-gradient(135deg, var(--dark), #202b45);
+      color: #fff;
+      box-shadow: 0 18px 30px rgba(19,26,42,0.24);
+    }
+    .secondary {
+      background: rgba(255,255,255,0.72);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+    .accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 18px 30px rgba(143,124,255,0.24);
+    }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: .95rem;
+      padding-top: 4px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+    @media (max-width: 860px) {
+      .content { grid-template-columns: 1fr; }
+      h1 { font-size: 2.4rem; }
+      .question { font-size: 1.45rem; min-height: 260px; }
+    }
+    @media (max-width: 520px) {
+      body { padding: 14px; }
+      .hero { padding: 22px 16px 14px; }
+      .content { padding: 16px; gap: 16px; }
+      h1 { font-size: 2rem; }
+      .question {
+        min-height: 220px;
+        font-size: 1.22rem;
+        padding: 22px;
+      }
+      .toolbar button { width: 100%; }
+      .foot { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+
+    <div class="card">
+      <div class="hero">
+        <div class="badge">✨ Premium Interactive Date Night Game</div>
+        <h1><span class="gradient">Couples Game</span> ❤️</h1>
+        <p class="sub">Choose your favorite category, press the button, and let the game open up more romantic, more playful, or deeper conversations.</p>
+      </div>
+
+      <div class="content">
+        <aside class="panel">
+          <label class="label" for="mode">Choose category</label>
+          <select id="mode" onchange="resetGame()">
+            <option value="romantic">Romantic</option>
+            <option value="funny">Funny</option>
+            <option value="deep">Deep</option>
+            <option value="mixed">Mixed</option>
+          </select>
+
+          <div class="hint">
+            You can switch categories anytime. In <strong>Mixed</strong>, you will get questions from all 3 categories.
+          </div>
+
+          <div class="stats" style="margin-top:18px;">
+            <div class="stat">
+              <small>Total questions</small>
+              <strong id="totalQuestions">150</strong>
+            </div>
+            <div class="stat">
+              <small>Questions shown</small>
+              <strong id="shownCount">0</strong>
+            </div>
+            <div class="stat">
+              <small>Active category</small>
+              <strong id="currentCategory">Romantic</strong>
+            </div>
+          </div>
+        </aside>
+
+        <main class="main">
+          <div class="question-wrap">
+            <div class="question" id="questionBox">Press “New Question” to begin.</div>
+          </div>
+
+          <div class="toolbar">
+            <button class="primary" onclick="nextQuestion()">New Question</button>
+            <button class="accent" onclick="randomCategoryQuestion()">Random + Category</button>
+            <button class="secondary" onclick="resetGame()">Reset</button>
+          </div>
+
+          <div class="foot">
+            <div class="pill">💬 Perfect for date night</div>
+            <div class="pill" id="statusText">Ready to begin</div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const packs = {
+      romantic: [
+      "What is your favorite memory of us?",
+      "What first attracted you to me?",
+      "What moment would you relive with me all over again?",
+      "What does a perfect day for us look like?",
+      "What do you love most about me?",
+      "What is our favorite place together?",
+      "What makes you feel loved by me?",
+      "What is our most romantic memory?",
+      "What do you enjoy most when we spend time together?",
+      "What little thing do I do that makes you happy?",
+      "How would you describe our relationship in three words?",
+      "What does love mean to you?",
+      "What moment made you fall even harder for me?",
+      "What song feels like our song?",
+      "What do you love about my personality?",
+      "How do you feel when we are together?",
+      "What do you love most about us?",
+      "What dream do you have for the two of us?",
+      "What about me makes you smile instantly?",
+      "What would you like us to do more often together?",
+      "What is your sweetest memory of us?",
+      "How do you imagine our future together?",
+      "What makes you feel special in this relationship?",
+      "What moment with me will you never forget?",
+      "What is the sweetest surprise we have shared?",
+      "What does our relationship mean to you?",
+      "What do you appreciate most about us as a couple?",
+      "What do you like about the way we communicate?",
+      "What is the most romantic thing either of us has ever done?",
+      "What do you love about being held by me?",
+      "What about me makes you feel calm?",
+      "What do you love about our evenings together?",
+      "What would you improve in our relationship in a positive way?",
+      "What is your favorite part of the day when we are together?",
+      "What gives you confidence in our relationship?",
+      "How do you feel when I tell you I love you?",
+      "What makes you feel safe with me?",
+      "What do you love about our energy together?",
+      "What makes you want to stay with me?",
+      "What is our warmest and most comforting memory?",
+      "What do you like about the way I love you?",
+      "What do 'the two of us' mean to you?",
+      "What do you love about our simple everyday moments?",
+      "What do you want from our relationship going forward?",
+      "What do you love about laughing together?",
+      "What has been our most honest moment?",
+      "What makes you feel appreciated in this relationship?",
+      "What do you love about the way we are together?",
+      "What brings you peace in our relationship?",
+      "What is your favorite moment with me overall?"
+    ],
+      funny: [
+      "Who is more stubborn?",
+      "Who loses things more often?",
+      "Who gets annoyed faster?",
+      "Who falls asleep first?",
+      "Who eats more?",
+      "Who is more jealous?",
+      "Who is more dramatic?",
+      "Who is late more often?",
+      "Who spends more money?",
+      "Who makes worse jokes?",
+      "Who would survive better alone?",
+      "Who is lazier?",
+      "Who makes the bigger mess?",
+      "Who is more childish in a cute way?",
+      "Who sings worse?",
+      "Who dances worse?",
+      "Who is more organized?",
+      "Who is more impulsive?",
+      "Who is more patient?",
+      "Who is more sarcastic?",
+      "Who is more sensitive?",
+      "Who is more competitive?",
+      "Who is more possessive?",
+      "Who is more romantic?",
+      "Who is more realistic?",
+      "Who is more dreamy?",
+      "Who laughs more?",
+      "Who is in a worse mood in the morning?",
+      "Who snacks at night more often?",
+      "Who would spend their whole paycheck in one day?",
+      "Who is more indecisive?",
+      "Who is funnier?",
+      "Who is clumsier?",
+      "Who is more observant?",
+      "Who is more forgetful?",
+      "Who has more energy?",
+      "Who is more tired all the time?",
+      "Who is more stubborn during an argument?",
+      "Who says 'sorry' first?",
+      "Who gives more compliments?",
+      "Who is more honest?",
+      "Who is more secretive?",
+      "Who is calmer?",
+      "Who gets upset faster?",
+      "Who is more affectionate?",
+      "Who is more creative?",
+      "Who is more frugal?",
+      "Who is more generous?",
+      "Who is more competitive in games?",
+      "Who is luckier?"
+    ],
+      deep: [
+      "What do you wish I understood better about you?",
+      "What is your biggest fear?",
+      "What does a healthy relationship mean to you?",
+      "What makes you feel vulnerable?",
+      "What have you learned from past relationships?",
+      "What is the biggest life lesson you have learned so far?",
+      "What truly makes you happy?",
+      "What makes you feel sad lately?",
+      "What would you like to change about yourself?",
+      "What motivates you in life?",
+      "What is your biggest dream?",
+      "What do you hope for in the future?",
+      "What makes you feel safe?",
+      "What makes you feel misunderstood?",
+      "What is one of your biggest insecurities?",
+      "What makes you feel appreciated?",
+      "What do you feel is missing sometimes?",
+      "What do you wish you had more of from me?",
+      "What makes you trust someone deeply?",
+      "What makes you lose trust in someone?",
+      "What would you like us to improve together?",
+      "What has been the hardest period of your life?",
+      "What defines you as a person?",
+      "What brings you peace?",
+      "What makes you feel truly alive?",
+      "What does success mean to you?",
+      "What makes you feel loved?",
+      "What makes you feel lonely?",
+      "What is your deepest desire right now?",
+      "What do you want us to build together?",
+      "What makes you feel proud of yourself?",
+      "What is something you still want to learn?",
+      "What scares you in relationships?",
+      "What helps you open up emotionally?",
+      "What makes you shut down emotionally?",
+      "What makes you love someone deeply?",
+      "What helps you forgive someone?",
+      "What makes you walk away from something?",
+      "What gives you the strength to fight for something?",
+      "What does loyalty mean to you?",
+      "What does respect mean to you?",
+      "What does good communication look like to you?",
+      "What makes you feel heard?",
+      "What makes you feel ignored?",
+      "What is something you wish I knew about you without having to ask?",
+      "What do you want most from our relationship?",
+      "What makes you happy in the long term?",
+      "What makes you feel complete?",
+      "What helps you feel balanced in life?",
+      "What defines you most at your core?"
+    ]
+    };
+
+    let shown = 0;
+    let used = {
+      romantic: [],
+      funny: [],
+      deep: [],
+      mixed: []
+    };
+
+    function getMode() {
+      return document.getElementById("mode").value;
+    }
+
+    function getPool(mode) {
+      if (mode === "mixed") {
+        return [...packs.romantic, ...packs.funny, ...packs.deep];
+      }
+      return packs[mode];
+    }
+
+    function getCategoryLabel(mode) {
+      if (mode === "romantic") return "Romantic";
+      if (mode === "funny") return "Funny";
+      if (mode === "deep") return "Deep";
+      return "Mixed";
+    }
+
+    function animateQuestion(text) {
+      const box = document.getElementById("questionBox");
+      box.classList.add("fade");
+      setTimeout(() => {
+        box.innerText = text;
+        box.classList.remove("fade");
+      }, 140);
+    }
+
+    function updateMeta(mode, status) {
+      document.getElementById("shownCount").innerText = shown;
+      document.getElementById("currentCategory").innerText = getCategoryLabel(mode);
+      document.getElementById("totalQuestions").innerText = getPool(mode).length;
+      document.getElementById("statusText").innerText = status;
+    }
+
+    function nextQuestion() {
+      const mode = getMode();
+      const pool = getPool(mode);
+
+      if (used[mode].length === pool.length) {
+        animateQuestion("You have finished all the questions in this category. Press Reset.");
+        updateMeta(mode, "Category completed");
+        return;
+      }
+
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * pool.length);
+      } while (used[mode].includes(idx));
+
+      used[mode].push(idx);
+      shown++;
+      animateQuestion(pool[idx]);
+      updateMeta(mode, "New question displayed");
+    }
+
+    function resetGame() {
+      const mode = getMode();
+      shown = 0;
+      used[mode] = [];
+      animateQuestion("Press “New Question” to begin.");
+      updateMeta(mode, "Game reset");
+    }
+
+    function randomCategoryQuestion() {
+      const categories = ["romantic", "funny", "deep"];
+      const picked = categories[Math.floor(Math.random() * categories.length)];
+      document.getElementById("mode").value = picked;
+      resetGame();
+      setTimeout(() => nextQuestion(), 180);
+    }
+
+    updateMeta("romantic", "Ready to begin");
+  </script>
+</body>
+</html>
